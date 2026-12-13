@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Lost & Found</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f5f2;
+      color: #292d2a;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #deded8;
+      padding: 17px 24px;
+    }
+    .header-inner, main {
+      width: min(960px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+    .brand { font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+    .brand span { color: #52745c; }
+    .subtitle { color: #777b75; font-size: 13px; margin-top: 4px; }
+    main { padding: 30px 0 50px; }
+    .intro { margin-bottom: 24px; }
+    h1 { font-size: 25px; margin: 0 0 7px; font-weight: 700; }
+    .intro p { color: #6c706b; margin: 0; line-height: 1.5; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 22px;
+      align-items: start;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #deded8;
+      border-radius: 6px;
+      padding: 18px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d5d7d1;
+      border-radius: 4px;
+      padding: 10px 11px;
+      background: #fff;
+      color: #292d2a;
+      font: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #b9cbbd;
+      border-color: #6d8b73;
+    }
+    #search { flex: 1; min-width: 160px; }
+    #filter { width: 145px; }
+    .item {
+      border-top: 1px solid #ecece8;
+      padding: 15px 2px;
+    }
+    .item:first-child { border-top: 0; }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .item h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .tag {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 3px;
+      background: #edf2ed;
+      color: #42634a;
+      white-space: nowrap;
+    }
+    .tag.lost { background: #f7eee5; color: #8b5b2f; }
+    .item p { margin: 8px 0; color: #666b65; line-height: 1.45; }
+    .meta { color: #858982; font-size: 12px; }
+    .empty { color: #777b75; padding: 22px 2px; text-align: center; }
+    h2 { font-size: 17px; margin: 0 0 15px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+    textarea { min-height: 82px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 4px;
+      padding: 10px 13px;
+      background: #52745c;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #405e49; }
+    .submit { width: 100%; margin-top: 15px; }
+    .small-note { color: #858982; font-size: 12px; line-height: 1.5; margin: 14px 0 0; }
+    .message { font-size: 13px; color: #42634a; margin-top: 10px; min-height: 16px; }
+    footer {
+      color: #8a8d87;
+      font-size: 12px;
+      text-align: center;
+      border-top: 1px solid #e2e2dc;
+      padding: 18px;
+    }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      header { padding-left: 18px; }
+      main { padding-top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">Campus <span>Lost &amp; Found</span></div>
+      <div class="subtitle">A small notice board for things misplaced around campus</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Lost something? Found something?</h1>
+      <p>Check the latest posts or leave a note so its owner can find it.</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-label="Lost and found listings">
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search items or locations..." aria-label="Search listings">
+          <select id="filter" aria-label="Filter listings">
+            <option value="all">All posts</option>
+            <option value="Lost">Lost</option>
+            <option value="Found">Found</option>
+          </select>
+        </div>
+        <div id="listings"></div>
+      </section>
+
+      <aside class="panel">
+        <h2>Add a notice</h2>
+        <form id="notice-form">
+          <label for="type">I'm posting about</label>
+          <select id="type" required>
+            <option value="Found">Something I found</option>
+            <option value="Lost">Something I lost</option>
+          </select>
+
+          <label for="item-name">Item</label>
+          <input id="item-name" maxlength="55" placeholder="e.g. Blue water bottle" required>
+
+          <label for="location">Where?</label>
+          <input id="location" maxlength="55" placeholder="e.g. Library, first floor" required>
+
+          <label for="details">A few details</label>
+          <textarea id="details" maxlength="180" placeholder="Color, brand, or anything helpful"></textarea>
+
+          <button class="submit" type="submit">Post notice</button>
+          <div class="message" id="message" role="status"></div>
+        </form>
+        <p class="small-note">Demo note: posts are saved in this browser only. This class project does not use a database or collect contact details.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>Campus Lost &amp; Found · Student project</footer>
+
+  <script>
+    const starterPosts = [
+      { type: "Found", name: "Black USB drive", location: "Computer lab 2", details: "Found on one of the desks after the afternoon lab.", date: "Today" },
+      { type: "Lost", name: "Blue notebook", location: "Main library", details: "Has a small name sticker on the inside cover.", date: "Yesterday" },
+      { type: "Found", name: "Set of keys", location: "Near the student activities office", details: "Two keys on a plain silver ring.", date: "Yesterday" }
+    ];
+
+    const storageKey = "campus-lost-found-posts";
+    let posts;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      posts = saved ? JSON.parse(saved) : starterPosts;
+      if (!Array.isArray(posts)) posts = starterPosts;
+    } catch {
+      posts = starterPosts;
+    }
+
+    const listings = document.getElementById("listings");
+    const search = document.getElementById("search");
+    const filter = document.getElementById("filter");
+
+    function renderPosts() {
+      const term = search.value.trim().toLowerCase();
+      const kind = filter.value;
+      const visible = posts.filter(post => {
+        const matchesKind = kind === "all" || post.type === kind;
+        const text = `${post.name} ${post.location} ${post.details}`.toLowerCase();
+        return matchesKind && text.includes(term);
+      });
+
+      listings.innerHTML = "";
+      if (visible.length === 0) {
+        listings.innerHTML = '<div class="empty">No matching notices. Try another search.</div>';
+        return;
+      }
+
+      visible.forEach(post => {
+        const article = document.createElement("article");
+        article.className = "item";
+
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const title = document.createElement("h3");
+        title.textContent = post.name;
+        const tag = document.createElement("span");
+        tag.className = post.type === "Lost" ? "tag lost" : "tag";
+        tag.textContent = post.type;
+        top.append(title, tag);
+
+        const details = document.createElement("p");
+        details.textContent = post.details || "No extra details provided.";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${post.location} · ${post.date}`;
+
+        article.append(top, details, meta);
+        listings.appendChild(article);
+      });
+    }
+
+    document.getElementById("notice-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const newPost = {
+        type: document.getElementById("type").value,
+        name: document.getElementById("item-name").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        details: document.getElementById("details").value.trim(),
+        date: "Just now"
+      };
+
+      if (!newPost.name || !newPost.location) return;
+      posts.unshift(newPost);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(posts));
+      } catch {
+        document.getElementById("message").textContent = "Could not save in this browser.";
+      }
+      event.target.reset();
+      search.value = "";
+      filter.value = "all";
+      document.getElementById("message").textContent = "Notice added.";
+      renderPosts();
+    });
+
+    search.addEventListener("input", renderPosts);
+    filter.addEventListener("change", renderPosts);
+    renderPosts();
+  </script>
+</body>
+</html>

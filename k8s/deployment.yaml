@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: campus-lost-found-deployment
+
+  labels:
+    app: campus-lost-found
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: campus-lost-found
+
+  template:
+    metadata:
+      labels:
+        app: campus-lost-found
+
+    spec:
+      containers:
+        - name: campus-lost-found-container
+
+          image: walaalea/campus-lost-found:v1
+          ports:
+            - containerPort: 80
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
